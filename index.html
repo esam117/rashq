@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        .background-blur {
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.2) 0%, transparent 70%);
+            animation: drift 30s infinite linear;
+            pointer-events: none;
+            filter: blur(60px);
+            z-index: 0;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, 30px) scale(1.05); }
+            100% { transform: translate(60px, 60px) scale(1); }
+        }
+
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            padding: 20px 0;
+        }
+
+        /* ===== LIQUID GLASS EFFECT (IPHONE STYLE) ===== */
+        .container {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(35px) saturate(210%) brightness(135%) contrast(120%);
+            -webkit-backdrop-filter: blur(35px) saturate(210%) brightness(135%) contrast(120%);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 32px;
+            padding: 48px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.6),
+                inset 0 0 40px rgba(255, 255, 255, 0.2),
+                inset -1px -1px 15px rgba(0, 0, 0, 0.08);
+            animation: containerEntry 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes containerEntry {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* نور عاكس على الأعلى (مثل الآيفون تماماً) */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* توهج علوي ناعم */
+        .container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            background: radial-gradient(circle at 50% -100px, rgba(255, 255, 255, 0.15), transparent 80%);
+            pointer-events: none;
+            border-radius: 32px;
+            z-index: 5;
+        }
+
+        .preview-panel {
+            background: rgba(255, 255, 255, 0.11);
+            backdrop-filter: blur(35px) saturate(210%) brightness(130%) contrast(115%);
+            -webkit-backdrop-filter: blur(35px) saturate(210%) brightness(130%) contrast(115%);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 28px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.5),
+                inset 0 0 35px rgba(255, 255, 255, 0.15),
+                inset -1px -1px 12px rgba(0, 0, 0, 0.08);
+            animation: previewEntry 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            height: auto;
+            min-height: 400px;
+            max-height: 600px;
+            position: relative;
+        }
+
+        @keyframes previewEntry {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .preview-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .preview-panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: radial-gradient(circle at 50% -80px, rgba(255, 255, 255, 0.12), transparent 70%);
+            pointer-events: none;
+            border-radius: 28px;
+            z-index: 5;
+        }
+
+        .preview-header {
+            padding: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(102, 126, 234, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 15;
+        }
+
+        .preview-header h3 {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.8px;
+        }
+
+        .refresh-indicator {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+            }
+            50% { 
+                transform: scale(1.3);
+                box-shadow: 0 0 35px rgba(76, 175, 80, 1);
+            }
+        }
+
+        .preview-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            z-index: 15;
+        }
+
+        .preview-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            animation: frameSlideIn 0.6s ease-out;
+        }
+
+        @keyframes frameSlideIn {
+            from { 
+                opacity: 0;
+            }
+            to { 
+                opacity: 1;
+            }
+        }
+
+        .preview-iframe.loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmerWave 1.8s infinite;
+        }
+
+        @keyframes shimmerWave {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .preview-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+            flex-direction: column;
+            gap: 15px;
+            animation: emptySlideUp 0.8s ease-out;
+        }
+
+        @keyframes emptySlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 42px;
+            animation: titleFloat 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes titleFloat {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 38px;
+            margin-bottom: 8px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #f0f0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1.5px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 32px;
+            animation: formSlide 0.8s ease-out backwards;
+            position: relative;
+            z-index: 10;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.15s; }
+        .form-group:nth-child(2) { animation-delay: 0.25s; }
+        .form-group:nth-child(3) { animation-delay: 0.35s; }
+
+        @keyframes formSlide {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+            margin-bottom: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-group input {
+            flex: 1;
+            padding: 15px 18px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            font-size: 14px;
+            color: #fff;
+            font-family: inherit;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 0 12px rgba(255, 255, 255, 0.06),
+                0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 
+                0 0 0 8px rgba(102, 126, 234, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 0 16px rgba(102, 126, 234, 0.12),
+                0 8px 25px rgba(102, 126, 234, 0.2);
+            transform: scale(1.02);
+        }
+
+        .icon-btn {
+            background: rgba(102, 126, 234, 0.25);
+            border: 1.5px solid rgba(102, 126, 234, 0.6);
+            color: #fff;
+            padding: 15px 13px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            box-shadow: 
+                0 6px 20px rgba(102, 126, 234, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .icon-btn:hover {
+            background: rgba(102, 126, 234, 0.4);
+            border-color: rgba(102, 126, 234, 1);
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 
+                0 12px 35px rgba(102, 126, 234, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .speed-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+            margin-bottom: 22px;
+        }
+
+        .speed-btn {
+            background: rgba(255, 255, 255, 0.09);
+            color: rgba(255, 255, 255, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            padding: 11px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(18px) saturate(130%);
+            -webkit-backdrop-filter: blur(18px) saturate(130%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .speed-btn:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .speed-btn.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.75) 0%, rgba(118, 75, 162, 0.75) 100%);
+            color: #fff;
+            border-color: rgba(102, 126, 234, 1);
+            box-shadow: 
+                0 10px 30px rgba(102, 126, 234, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                inset 0 0 12px rgba(255, 255, 255, 0.15);
+            animation: activeButtonBurst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes activeButtonBurst {
+            0% { 
+                transform: scale(0.88);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            }
+            50% { 
+                transform: scale(1.12);
+                box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            }
+            100% { 
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.09);
+            color: rgba(255, 255, 255, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            padding: 12px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(18px) saturate(130%);
+            -webkit-backdrop-filter: blur(18px) saturate(130%);
+            position: relative;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .quick-btn:hover {
+            background: rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .quick-btn.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+            color: #fff;
+            border-color: rgba(102, 126, 234, 1);
+            box-shadow: 
+                0 10px 28px rgba(102, 126, 234, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                inset 0 0 10px rgba(255, 255, 255, 0.15);
+            animation: activeButtonBurst 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            display: none;
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar.active {
+            display: block;
+            animation: barAppear 0.7s ease-out;
+        }
+
+        @keyframes barAppear {
+            from {
+                opacity: 0;
+                transform: scaleX(0);
+                transform-origin: left;
+            }
+            to {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            background-size: 200% 100%;
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 1);
+            animation: progressGlow 2.5s infinite;
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+            }
+            50% { 
+                box-shadow: 0 0 35px rgba(102, 126, 234, 1);
+            }
+        }
+
+        .buttons {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 32px;
+            position: relative;
+            z-index: 10;
+        }
+
+        button {
+            padding: 17px 26px;
+            border: none;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-transform: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 1) 0%, rgba(118, 75, 162, 1) 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 
+                0 12px 40px rgba(102, 126, 234, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 
+                0 20px 60px rgba(102, 126, 234, 0.6),
+                inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            background: linear-gradient(135deg, rgba(120, 140, 250, 1) 0%, rgba(130, 85, 180, 1) 100%);
+        }
+
+        .start-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stop-btn {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 1) 0%, rgba(238, 90, 82, 1) 100%);
+            color: white;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 
+                0 12px 40px rgba(255, 107, 107, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        }
+
+        .stop-btn.active {
+            display: flex;
+            animation: stopSlideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes stopSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) rotateX(-20deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotateX(0);
+            }
+        }
+
+        .stop-btn:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 
+                0 20px 60px rgba(255, 107, 107, 0.6),
+                inset 0 1px 1px rgba(255, 255, 255, 0.4);
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.09);
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            animation: statsEntry 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(20px) saturate(130%);
+            -webkit-backdrop-filter: blur(20px) saturate(130%);
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.25),
+                0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes statsEntry {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #f5f5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: valueBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat-value.updated {
+            animation: valueBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes valueBounce {
+            0% { 
+                transform: scale(0.4) rotateZ(-15deg);
+                opacity: 0;
+            }
+            50% { 
+                transform: scale(1.2) rotateZ(5deg);
+            }
+            100% { 
+                transform: scale(1) rotateZ(0deg);
+                opacity: 1;
+            }
+        }
+
+        .status {
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 22px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            animation: statusPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes statusPop {
+            0% {
+                opacity: 0;
+                transform: translateY(-25px) scale(0.75) rotateX(30deg);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.08) rotateX(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0deg);
+            }
+        }
+
+        .status.active {
+            display: block;
+            background: rgba(76, 175, 80, 0.18);
+            color: #b0e57c;
+            border-color: rgba(76, 175, 80, 0.5);
+            box-shadow: 
+                0 10px 30px rgba(76, 175, 80, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(244, 67, 54, 0.18);
+            color: #ffb3b0;
+            border-color: rgba(244, 67, 54, 0.5);
+            box-shadow: 
+                0 10px 30px rgba(244, 67, 54, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .info-box {
+            background: rgba(33, 150, 243, 0.13);
+            border-left: 4px solid rgba(102, 126, 234, 0.9);
+            padding: 18px 20px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.87);
+            margin-bottom: 32px;
+            line-height: 1.8;
+            border: 1px solid rgba(33, 150, 243, 0.25);
+            animation: infoSlideIn 0.8s ease-out;
+            backdrop-filter: blur(15px) saturate(120%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes infoSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .countdown {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 14px;
+            margin-bottom: 14px;
+            height: 26px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .countdown.show {
+            animation: countdownPulse 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: rgba(102, 126, 234, 1);
+        }
+
+        @keyframes countdownPulse {
+            0% { 
+                transform: scale(0.7);
+                opacity: 0;
+            }
+            50% { 
+                transform: scale(1.25);
+            }
+            100% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .offline-indicator {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 107, 107, 0.2);
+            border: 1.5px solid rgba(255, 107, 107, 0.6);
+            color: #ffb3b0;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: none;
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            animation: slideInAlert 0.5s ease-out;
+            font-weight: 600;
+        }
+
+        @keyframes slideInAlert {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .offline-indicator.show {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+                padding: 15px 0;
+            }
+
+            .preview-panel {
+                min-height: 350px;
+                max-height: 500px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 28px;
+                border-radius: 24px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+
+            .main-wrapper {
+                padding: 10px 0;
+            }
+
+            .preview-panel {
+                min-height: 300px;
+                max-height: 450px;
+            }
+
+            .quick-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-blur"></div>
+    <div class="offline-indicator" id="offlineIndicator">
+        📡  انتصال بطئ - وضع محلي
+    </div>
+
+    <svg style="display: none;">
+        <defs>
+            <filter id="liquidGlassFilter" x="-50%" y="-50%" width="200%" height="200%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>Exam Monitor</h1>
+                <p>أداة تحديث الموقع الحية الاحترافية ⚡</p>
+            </div>
+
+            <div class="info-box">
+                💡 أداة احترافية مع تأثيرات جديدة - تعمل بدون تأخير وتحديثات فورية
+            </div>
+
+            <div class="form-group">
+                <label for="urlInput">رابط موقع :</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="urlInput" 
+                        placeholder="https://results.university.edu"
+                    >
+                    <button class="icon-btn" id="copyBtn">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>⚡ اختر سرعة المراقبة:</label>
+                <div class="speed-selector">
+                    <button class="speed-btn" onclick="setSpeed(1)">سريع جداً</button>
+                    <button class="speed-btn active" onclick="setSpeed(2)">عادي</button>
+                    <button class="speed-btn" onclick="setSpeed(4)">بطيء</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🔁 عدد مرات التحديث:</label>
+                <div class="attempts-input-container">
+                    <input type="number" id="attemptsInput" min="1" max="10000" value="40">
+                </div>
+                <div class="quick-buttons">
+                    <button type="button" class="quick-btn" onclick="setAttempts(10)">10</button>
+                    <button type="button" class="quick-btn" onclick="setAttempts(20)">20</button>
+                    <button type="button" class="quick-btn" onclick="setAttempts(40)">40</button>
+                    <button type="button" class="quick-btn" onclick="setAttempts(50)">50</button>
+                    <button type="button" class="quick-btn" onclick="setAttempts(100)">100</button>
+                    <button type="button" class="quick-btn" onclick="setAttempts(200)">200</button>
+                </div>
+            </div>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="countdown" id="countdown"></div>
+
+            <div class="status" id="status"></div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">التحديثات</div>
+                    <div class="stat-value" id="attemptCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">الحالة</div>
+                    <div class="stat-value" id="statusIndicator">⏹</div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="start-btn" id="startBtn" onclick="startMonitoring()">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                        <polygon points="5 3 19 12 5 21"></polygon>
+                    </svg>
+                    ابدأ المراقبة الآن
+                </button>
+                <button class="stop-btn" id="stopBtn" onclick="stopMonitoring()">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    إيقاف الآن
+                </button>
+            </div>
+
+            <div style="text-align: center; color: rgba(255, 255, 255, 0.5); font-size: 11px; line-height: 2; letter-spacing: 0.8px; position: relative; z-index: 10;">
+                <p>✓ تأثيرات حية وحقيقية </p>
+                <p>✓ يعمل بدون  تأخير</p>
+                <p>✓ تحديثات فورية وسلسة</p>
+            </div>
+        </div>
+
+        <div class="preview-panel">
+            <div class="preview-header">
+                <h3>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    معاينة الموقع
+                </h3>
+                <span class="refresh-indicator" id="refreshIndicator"></span>
+            </div>
+            <div class="preview-content" id="previewContainer">
+                <div class="preview-empty">
+                    <svg viewBox="0 0 24 24" width="45" height="45" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2.5"></path>
+                    </svg>
+                    <p>أدخل الرابط لعرض المعاينة المباشرة هنا</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let attemptCounter = 0;
+        let currentAttempt = 0;
+        let intervalId = null;
+        let currentSpeed = 2;
+        let totalAttempts = 40;
+        let countdownInterval = null;
+        let nextRefreshTime = 0;
+
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (!navigator.onLine) {
+                indicator.classList.add('show');
+            } else {
+                indicator.classList.remove('show');
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+
+        function playSound(frequency, duration) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = frequency;
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function setSpeed(speed) {
+            currentSpeed = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            localStorage.setItem('exam_speed', speed);
+            playSound(850, 0.12);
+        }
+
+        function startMonitoring() {
+            const url = document.getElementById('urlInput').value.trim();
+            const attempts = parseInt(document.getElementById('attemptsInput').value);
+
+            if (!url) {
+                showStatus('❌ الرجاء إدخال الرابط أولاً', 'error');
+                playSound(400, 0.25);
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                showStatus('❌ الرابط يجب أن يبدأ بـ http:// أو https://', 'error');
+                playSound(400, 0.25);
+                return;
+            }
+
+            isRunning = true;
+            attemptCounter = 0;
+            currentAttempt = 0;
+            totalAttempts = attempts;
+
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').classList.add('active');
+            document.getElementById('urlInput').disabled = true;
+            document.getElementById('attemptsInput').disabled = true;
+
+            const seconds = currentSpeed;
+            showStatus(`✅ المراقبة نشطة الآن - التحديث كل ${seconds}s`, 'active');
+            document.getElementById('statusIndicator').textContent = '🟢';
+            document.getElementById('progressBar').classList.add('active');
+
+            loadPreview(url);
+            reloadPreview(url);
+            attemptCounter++;
+            currentAttempt++;
+            updateStats();
+            updateProgress();
+            nextRefreshTime = seconds;
+            playSound(900, 0.12);
+
+            if (currentAttempt < attempts) {
+                countdownInterval = setInterval(() => {
+                    nextRefreshTime--;
+                    updateCountdown();
+
+                    if (nextRefreshTime <= 0) {
+                        if (currentAttempt < attempts) {
+                            reloadPreview(url);
+                            attemptCounter++;
+                            currentAttempt++;
+                            updateStats();
+                            updateProgress();
+                            nextRefreshTime = seconds;
+                            playSound(950, 0.08);
+                        } else {
+                            stopMonitoring();
+                            showStatus(`✅ تم إكمال ${attemptCounter} تحديثات بنجاح! 🎉`, 'active');
+                            playSuccessSound();
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateCountdown() {
+            const el = document.getElementById('countdown');
+            if (isRunning && nextRefreshTime > 0) {
+                el.textContent = `التحديث التالي: ${nextRefreshTime}s`;
+                el.classList.add('show');
+                setTimeout(() => el.classList.remove('show'), 1000);
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentAttempt / totalAttempts) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function playSuccessSound() {
+            playSound(880, 0.15);
+            setTimeout(() => playSound(1050, 0.15), 120);
+            setTimeout(() => playSound(1320, 0.2), 240);
+        }
+
+        function loadPreview(url) {
+            const container = document.getElementById('previewContainer');
+            container.innerHTML = '<iframe class="preview-iframe loading" src="' + url + '"></iframe>';
+            const iframe = container.querySelector('iframe');
+            iframe.addEventListener('load', () => {
+                iframe.classList.remove('loading');
+            }, { once: true });
+            iframe.addEventListener('error', () => {
+                container.innerHTML = '<div class="preview-empty"><svg viewBox="0 0 24 24" width="45" height="45" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><p>لا يمكن تحميل المعاينة</p></div>';
+            }, { once: true });
+        }
+
+        function reloadPreview(url) {
+            const container = document.getElementById('previewContainer');
+            let iframe = container.querySelector('iframe');
+            if (!iframe) {
+                loadPreview(url);
+                return;
+            }
+            iframe.classList.add('loading');
+            iframe.src = url + '?t=' + Date.now();
+        }
+
+        function stopMonitoring() {
+            isRunning = false;
+            if (intervalId) clearInterval(intervalId);
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').classList.remove('active');
+            document.getElementById('urlInput').disabled = false;
+            document.getElementById('attemptsInput').disabled = false;
+            document.getElementById('statusIndicator').textContent = '⏹';
+            document.getElementById('countdown').textContent = '';
+            document.getElementById('progressBar').classList.remove('active');
+
+            if (currentAttempt > 0) {
+                showStatus(`✅ تم الإيقاف - ${currentAttempt} تحديث نجح`, 'active');
+            }
+        }
+
+        function updateStats() {
+            const val = document.getElementById('attemptCount');
+            val.textContent = attemptCounter;
+            val.classList.remove('updated');
+            void val.offsetWidth;
+            val.classList.add('updated');
+        }
+
+        function showStatus(message, type) {
+            const el = document.getElementById('status');
+            el.textContent = message;
+            el.className = `status ${type}`;
+        }
+
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startMonitoring();
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const url = document.getElementById('urlInput').value;
+            if (url) {
+                navigator.clipboard.writeText(url);
+                this.classList.add('copied');
+                playSound(1200, 0.1);
+                setTimeout(() => this.classList.remove('copied'), 1500);
+            }
+        });
+
+        let urlDebounceTimeout;
+        document.getElementById('urlInput').addEventListener('change', function() {
+            localStorage.setItem('exam_url', this.value);
+            clearTimeout(urlDebounceTimeout);
+            if (this.value && (this.value.startsWith('http://') || this.value.startsWith('https://'))) {
+                urlDebounceTimeout = setTimeout(() => {
+                    loadPreview(this.value);
+                }, 500);
+            }
+        });
+
+        window.addEventListener('load', () => {
+            const savedUrl = localStorage.getItem('exam_url');
+            const savedAttempts = localStorage.getItem('exam_attempts');
+            const savedSpeed = localStorage.getItem('exam_speed');
+
+            if (savedUrl) {
+                document.getElementById('urlInput').value = savedUrl;
+                if (savedUrl.startsWith('http')) loadPreview(savedUrl);
+            }
+            if (savedAttempts) document.getElementById('attemptsInput').value = savedAttempts;
+            if (savedSpeed) {
+                currentSpeed = parseInt(savedSpeed);
+                document.querySelectorAll('.speed-btn').forEach((btn, idx) => {
+                    if ((idx === 0 && savedSpeed == 1) || (idx === 1 && savedSpeed == 2) || (idx === 2 && savedSpeed == 4)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+            updateQuickButtonsStyle();
+        });
+
+        document.getElementById('attemptsInput').addEventListener('change', function() {
+            localStorage.setItem('exam_attempts', this.value);
+            updateQuickButtonsStyle();
+        });
+
+        function setAttempts(value) {
+            document.getElementById('attemptsInput').value = value;
+            localStorage.setItem('exam_attempts', value);
+            updateQuickButtonsStyle();
+            playSound(900, 0.1);
+        }
+
+        function updateQuickButtonsStyle() {
+            const currentValue = parseInt(document.getElementById('attemptsInput').value);
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                const btnValue = parseInt(btn.textContent);
+                if (btnValue === currentValue) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+  </html>
